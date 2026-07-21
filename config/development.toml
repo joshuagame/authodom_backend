@@ -1,0 +1,33 @@
+[server]
+host = "127.0.0.1"
+port = 3000
+
+[database]
+url = "postgres://authodom:authodom_dev@127.0.0.1:5432/authodom"
+min_connections = 1
+max_connections = 10
+acquire_timeout_seconds = 5
+
+[oidc]
+issuer_url = "http://localhost:8080/auth/v1/"
+client_id = "authodom-web"
+client_secret = "overridden-by-dotenv"
+audience = "authodom-api"
+redirect_uri = "http://localhost:3000/api/auth/callback"
+http_timeout_seconds = 5
+jwks_cache_ttl_seconds = 300
+clock_skew_seconds = 60
+reject_tokens_expiring_in_less_than_seconds = 5
+allowed_signing_algorithms = ["RS256"]
+accepted_token_header_types = ["at+jwt", "JWT"]
+
+[session]
+cookie_name = "authodom_session"
+cookie_secure = false
+absolute_ttl_seconds = 14400
+idle_ttl_seconds = 5400
+refresh_before_expiry_seconds = 60
+
+[telemetry]
+filter = "authodom_backend=debug,tower_http=debug"
+json = false

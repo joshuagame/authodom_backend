@@ -1,0 +1,57 @@
+name: authodom-infrastructure
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: authodom-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-authodom}
+      POSTGRES_USER: ${POSTGRES_USER:-authodom}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-authodom_dev}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - authodom_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    networks:
+      - authodom
+
+  rauthy:
+    image: ${RAUTHY_IMAGE:-ghcr.io/sebadob/rauthy:0.35.2}
+    container_name: authodom-rauthy
+    restart: unless-stopped
+    environment:
+      LISTEN_SCHEME: http
+      LISTEN_ADDRESS: 0.0.0.0
+      LISTEN_PORT_HTTP: 8080
+      PUB_URL: localhost:8080
+      WEBAUTHN_RP_ID: localhost
+      WEBAUTHN_RP_ORIGIN: http://localhost:8080
+      WEBAUTHN_RP_NAME: Authodom Development
+      ADMIN_FORCE_MFA: "false"
+      HTTP_WORKERS: 1
+      LOG_LEVEL: info
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - authodom_rauthy_data:/app/data
+      - ./config/rauthy.toml:/app/config.toml:ro
+    stop_grace_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - authodom
+
+volumes:
+  authodom_postgres_data:
+  authodom_rauthy_data:
+
+networks:
+  authodom:
+    name: authodom

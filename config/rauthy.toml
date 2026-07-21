@@ -1,0 +1,33 @@
+# Configurazione esclusivamente locale per Rauthy 0.35.2.
+# I secret inclusi non devono essere riutilizzati in ambienti condivisi o di produzione.
+
+[cluster]
+node_id = 1
+nodes = ["1 localhost:8100 localhost:8200"]
+secret_raft = "LmVdudJfzHvraZOHkxwTKWHdMDSYdwZKtbFVSPNSNgVisncD"
+secret_api = "YuqQWXKQVcgJjdZJpRiOgeUnAdamyOHVVNsCMVFXeUkWeGPe"
+insecure_cookie = true
+
+[database]
+hiqlite = true
+
+[encryption]
+keys = [
+  "2026-07-21/T8do4q2ZhrwrS9kwX81qzFrbdTg6R2skFI5XxhlBJfg=",
+]
+key_active = "2026-07-21"
+
+[mfa]
+admin_force_mfa = false
+
+[server]
+listen_address = "0.0.0.0"
+scheme = "http"
+pub_url = "localhost:8080"
+http_workers = 1
+proxy_mode = false
+
+[webauthn]
+rp_id = "localhost"
+rp_origin = "http://localhost:8080"
+rp_name = "Authodom Development"
